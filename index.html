@@ -12,15 +12,148 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
 <style>
-  body { background:#f4f7fb; }
-  .card { border-radius:12px; }
-  .small-muted { font-size:0.85rem; color:#666; }
-  .food-card { border-radius:8px; }
-  .clickable { cursor:pointer; }
-  .meal-list td, .meal-list th { vertical-align: middle; }
-  /* mobile tweaks */
-  @media (max-width:576px) {
-    .cols-stack { flex-direction:column; gap:1rem; }
+  /* ======= THEME: DARK + GREEN ACCENT (matches provided prototypes) ======= */
+  :root{
+    --bg:#080808;
+    --panel:#1c1c1c;
+    --panel-2:#151515;
+    --muted:#a1a1aa;      /* cinza médio (melhor contraste que #8f9597) */
+    --accent:#00d25a;
+    --accent-dark:#00b44a;
+    --card-border: rgba(255,255,255,0.03);
+  }
+
+  html,body{ height:100%; }
+  body {
+    background:
+      radial-gradient(circle at 50% 5%, rgba(0,210,90,0.04), transparent 12%),
+      linear-gradient(180deg,#070707,#0a0a0a 30%);
+    color: #f5f5f5; /* texto principal mais claro */
+    -webkit-font-smoothing:antialiased;
+    font-family: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    padding-bottom:40px;
+  }
+
+  .container { max-width: 1100px; }
+
+  header {
+    text-align:center;
+    margin: 28px 0 18px;
+  }
+
+  .header-logo {
+    width:64px;
+    height:64px;
+    border-radius:50%;
+    margin:0 auto 10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: linear-gradient(180deg, var(--accent), var(--accent-dark));
+    box-shadow: 0 8px 28px rgba(0,210,90,0.10), 0 0 24px rgba(0,210,90,0.06) inset;
+  }
+
+  .header-logo svg { filter: drop-shadow(0 4px 12px rgba(0,210,90,0.12)); }
+  h1.h3 { color: var(--accent); font-weight:700; margin:6px 0; }
+  .small-muted { color: var(--muted); font-size:0.9rem; }
+
+  /* main card */
+  .card {
+    background: linear-gradient(180deg,#171717,#141414);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+    color:#f5f5f5; /* força branco nos cards */
+  }
+
+  .nav-pills .nav-link {
+    background: transparent;
+    color: #bfc7c8;
+    border-radius: 6px;
+    padding: .5rem 1rem;
+    border: 1px solid rgba(255,255,255,0.02);
+    margin-right: 6px;
+  }
+  .nav-pills .nav-link.active {
+    background: var(--accent);
+    color: #07110a;
+    box-shadow: 0 6px 20px rgba(0,210,90,0.12);
+    border-color: rgba(0,210,90,0.22);
+  }
+
+  .card.p-3 { padding: 1.2rem; }
+
+  .card .form-label { color:#e4e4e7; font-weight:600; font-size:0.9rem; }
+  .form-text.small-muted { color: #a1a1aa; }
+
+  .form-control, .form-select {
+    background: #0f0f0f;
+    border: 1px solid rgba(255,255,255,0.03);
+    color: #e6eef0;
+    border-radius:6px;
+    padding:.45rem .75rem;
+    box-shadow:none;
+  }
+  .form-control::placeholder { color:#777; }
+  .form-control:focus, .form-select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 6px 20px rgba(0,210,90,0.06);
+    outline: none;
+  }
+
+  .btn-primary {
+    background: var(--accent) !important;
+    border: none !important;
+    color: #07110a !important;
+    font-weight:700;
+  }
+  .btn-primary:hover { background: #00e676 !important; }
+
+  .btn-outline-secondary,
+  .btn-outline-primary {
+    color:#e6eef0;
+    border-color: rgba(255,255,255,0.08);
+    background: transparent;
+  }
+
+  .food-card.card {
+    background: linear-gradient(180deg,#151515,#121212);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius:8px;
+    color:#f5f5f5;
+  }
+  .food-card strong { color:#fff; }
+
+  .table {
+    color: #f5f5f5;
+  }
+  .table thead th { color: #cbd5e1; border-bottom: 1px solid rgba(255,255,255,0.08); }
+
+  .accordion-button {
+    background: transparent;
+    color: #f8fafc !important;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius:8px;
+    padding:.6rem .9rem;
+    margin-bottom:.45rem;
+  }
+  .accordion-button:focus { box-shadow:none; border-color: var(--accent); }
+  .accordion-button:not(.collapsed) {
+    background: var(--accent);
+    color: #000 !important;
+  }
+
+  footer {
+    color: #9ca3af;
+    font-size:0.85rem;
+    margin-top: 24px;
+    text-align:center;
+  }
+
+  /* responsivo */
+  @media (max-width: 576px) {
+    .container { padding-left: 12px; padding-right:12px; }
+    .nav-pills .nav-link { padding:.45rem .6rem; font-size:.85rem; }
   }
 </style>
 </head>
@@ -28,8 +161,18 @@
 <div class="container py-4">
 
   <header class="mb-4 text-center">
-    <h1 class="h3">Dieta Avançada — Protótipo</h1>
-    <p class="small-muted">Preencha os dados, calcule a dieta e gere um plano alimentar automático.</p>
+    <div class="header-logo">
+      <!-- simple calculator-like icon (SVG) -->
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="3" y="2" width="18" height="20" rx="3" fill="#06110A"/>
+        <rect x="7" y="6" width="10" height="3" rx="1" fill="#00FF98"/>
+        <rect x="7" y="11" width="3" height="3" rx="0.8" fill="#00FF98"/>
+        <rect x="11" y="11" width="3" height="3" rx="0.8" fill="#00FF98"/>
+        <rect x="15" y="11" width="3" height="3" rx="0.8" fill="#00FF98"/>
+      </svg>
+    </div>
+    <h1 class="h3">Dieta Avançada</h1>
+    <p class="small-muted">Preencha os dados, calcule a dieta e gere um plano alimentar automático baseado<br>em fórmulas científicas</p>
   </header>
 
   <!-- ### Nav -->
@@ -37,14 +180,14 @@
     <nav class="nav nav-pills">
       <a class="nav-link active" href="#" id="tabCadastro">Cadastro</a>
       <a class="nav-link" href="#" id="tabCalculo">Cálculo & Plano</a>
-      <a class="nav-link" href="#" id="tabRegistro">Registro Diário</a>
+      <a class="nav-link" href="#" id="tabRegistro">Registro</a>
       <a class="nav-link" href="#" id="tabHistorico">Evolução</a>
     </nav>
   </div>
 
   <!-- ### TELA: Cadastro / Inputs -->
   <div id="paneCadastro" class="card p-3 mb-3">
-    <h5>Dados do Usuário</h5>
+    <h5 style="color:#cfe7d0;"><i class="bi bi-person-fill" style="margin-right:6px;"></i> Dados do Usuário</h5>
     <div class="row g-3">
       <div class="col-md-3">
         <label class="form-label">Sexo</label>
@@ -134,12 +277,12 @@
 
   <!-- ### TELA: Cálculo & Plano -->
   <div id="paneCalculo" class="card p-3 mb-3 d-none">
-    <h5>Cálculo e Plano Alimentar</h5>
+    <h5 style="color:#ffffff;">Resultados do Cálculo</h5>
 
     <div class="row g-3">
       <div class="col-lg-6">
         <div class="card p-3">
-          <h6>Resultados (Cálculo)</h6>
+          <h6 style="color:#ffffff;">Resultados do Cálculo</h6>
           <div id="resultadoCalc">
             <!-- preenchido por JS -->
             <p class="small-muted">Preencha e salve os dados na aba Cadastro, depois clique em "Gerar Plano".</p>
@@ -153,7 +296,7 @@
 
       <div class="col-lg-6">
         <div class="card p-3">
-          <h6>Plano Gerado (por Refeição)</h6>
+          <h6 style="color:#ffffff;">Plano Gerado (por Refeição)</h6>
           <div id="planoContainer">
             <p class="small-muted">Nenhum plano gerado ainda.</p>
           </div>
@@ -163,7 +306,7 @@
 
     <!-- catálogo / alimentos (exemplo integrado; substitua por sua planilha) -->
     <div class="card p-3 mt-3">
-      <h6>Catálogo de Alimentos (Exemplo)</h6>
+      <h6 style="color:#cfe7d0;">Catálogo de Alimentos (Exemplo)</h6>
       <p class="small-muted">Substitua/importe sua planilha para usar os dados reais.</p>
       <div id="foodsGrid" class="row gy-2">
         <!-- cards gerados por JS -->
@@ -173,7 +316,7 @@
 
   <!-- ### TELA: Registro Diário -->
   <div id="paneRegistro" class="card p-3 mb-3 d-none">
-    <h5>Registro Diário</h5>
+    <h5 style="color:#cfe7d0;">Registro Diário</h5>
     <div class="row g-3">
       <div class="col-md-4">
         <label class="form-label">Data</label>
@@ -198,7 +341,7 @@
 
     <hr>
 
-    <h6>Refeições do Dia</h6>
+    <h6 style="color:#cfe7d0;">Adicionar Refeição</h6>
     <div class="row g-2">
       <div class="col-md-4">
         <label class="form-label">Refeição</label>
@@ -225,7 +368,7 @@
     </div>
 
     <div class="mt-3">
-      <h6>Refeições adicionadas</h6>
+      <h6 style="color:#cfe7d0;">Refeições adicionadas</h6>
       <table class="table table-sm meal-list">
         <thead><tr><th>Refeição</th><th>Alimento</th><th>Qty (g)</th><th>kcal</th><th>prot</th><th>gord</th><th>carb</th><th></th></tr></thead>
         <tbody id="tblRefeicoes"></tbody>
@@ -235,7 +378,7 @@
 
   <!-- ### TELA: Histórico / Gráficos -->
   <div id="paneHistorico" class="card p-3 mb-3 d-none">
-    <h5>Evolução</h5>
+    <h5 style="color:#cfe7d0;">Evolução</h5>
     <div class="row g-3">
       <div class="col-md-6">
         <canvas id="chartPeso" height="150"></canvas>
@@ -246,7 +389,7 @@
     </div>
     <div class="row mt-3">
       <div class="col-12">
-        <h6>Registros recentes</h6>
+        <h6 style="color:#cfe7d0;">Registros recentes</h6>
         <div id="listaRegistros"></div>
       </div>
     </div>
@@ -260,6 +403,9 @@
 <!-- Bootstrap + dependencies -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
+<!-- =========================
+   JavaScript ORIGINAL (idêntico ao seu protótipo)
+   ========================= -->
 <script>
 /* ==========================
    Simple app state (localStorage)
