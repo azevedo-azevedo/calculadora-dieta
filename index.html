@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>App Dieta — Protótipo</title>
+
+<!-- Bootstrap 5 (UI rápida e responsiva) -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<style>
+  body { background:#f4f7fb; }
+  .card { border-radius:12px; }
+  .small-muted { font-size:0.85rem; color:#666; }
+  .food-card { border-radius:8px; }
+  .clickable { cursor:pointer; }
+  .meal-list td, .meal-list th { vertical-align: middle; }
+  /* mobile tweaks */
+  @media (max-width:576px) {
+    .cols-stack { flex-direction:column; gap:1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container py-4">
+
+  <header class="mb-4 text-center">
+    <h1 class="h3">Dieta Avançada — Protótipo</h1>
+    <p class="small-muted">Preencha os dados, calcule a dieta e gere um plano alimentar automático.</p>
+  </header>
+
+  <!-- ### Nav -->
+  <div class="mb-3">
+    <nav class="nav nav-pills">
+      <a class="nav-link active" href="#" id="tabCadastro">Cadastro</a>
+      <a class="nav-link" href="#" id="tabCalculo">Cálculo & Plano</a>
+      <a class="nav-link" href="#" id="tabRegistro">Registro Diário</a>
+      <a class="nav-link" href="#" id="tabHistorico">Evolução</a>
+    </nav>
+  </div>
+
+  <!-- ### TELA: Cadastro / Inputs -->
+  <div id="paneCadastro" class="card p-3 mb-3">
+    <h5>Dados do Usuário</h5>
+    <div class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label">Sexo</label>
+        <select id="sexo" class="form-select">
+          <option value="">Selecione</option>
+          <option value="masculino">Masculino</option>
+          <option value="feminino">Feminino</option>
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Biotipo</label>
+        <select id="biotipo" class="form-select">
+          <option value="">Selecione</option>
+          <option value="ectomorfo">Ectomorfo</option>
+          <option value="mesomorfo">Mesomorfo</option>
+          <option value="endomorfo">Endomorfo</option>
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label">Idade</label>
+        <input id="idade" type="number" class="form-control" min="10" max="120" />
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label">Altura (cm)</label>
+        <input id="altura" type="number" class="form-control" step="0.1" />
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label">Peso (kg)</label>
+        <input id="peso" type="number" class="form-control" step="0.1" />
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Cintura (cm)</label>
+        <input id="cintura" type="number" class="form-control" step="0.1" />
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Pescoço (cm)</label>
+        <input id="pescoco" type="number" class="form-control" step="0.1" />
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Quadril (cm) <span class="small-muted">(mulheres)</span></label>
+        <input id="quadril" type="number" class="form-control" step="0.1" />
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Percentual de Gordura (%) <span class="small-muted">(opcional)</span></label>
+        <input id="pctGordura" type="number" class="form-control" step="0.1" />
+        <div class="form-text small-muted">Se preenchido, usaremos este valor (evita estimativa).</div>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Tempo de Cardio (min/dia)</label>
+        <input id="cardio" type="number" class="form-control" value="30" />
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Objetivo</label>
+        <select id="objetivo" class="form-select">
+          <option value="manter">Manter Peso</option>
+          <option value="cutting">Perder Gordura</option>
+          <option value="bulking">Ganhar Massa</option>
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Proteína (g/kg massa magra)</label>
+        <input id="protKg" type="number" class="form-control" value="2.5" step="0.1" />
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Gordura (g/kg massa magra)</label>
+        <input id="gordKg" type="number" class="form-control" value="0.8" step="0.1" />
+      </div>
+
+      <div class="col-12 d-flex gap-2 justify-content-end">
+        <button id="btnSalvar" class="btn btn-primary">Salvar Dados</button>
+        <button id="btnCarregarExemplo" class="btn btn-outline-secondary">Carregar Exemplo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ### TELA: Cálculo & Plano -->
+  <div id="paneCalculo" class="card p-3 mb-3 d-none">
+    <h5>Cálculo e Plano Alimentar</h5>
+
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <div class="card p-3">
+          <h6>Resultados (Cálculo)</h6>
+          <div id="resultadoCalc">
+            <!-- preenchido por JS -->
+            <p class="small-muted">Preencha e salve os dados na aba Cadastro, depois clique em "Gerar Plano".</p>
+          </div>
+          <div class="d-grid gap-2 mt-2">
+            <button id="btnGerar" class="btn btn-success">Gerar Plano Alimentar</button>
+            <button id="btnExportPlano" class="btn btn-outline-primary">Exportar Plano (JSON)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card p-3">
+          <h6>Plano Gerado (por Refeição)</h6>
+          <div id="planoContainer">
+            <p class="small-muted">Nenhum plano gerado ainda.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- catálogo / alimentos (exemplo integrado; substitua por sua planilha) -->
+    <div class="card p-3 mt-3">
+      <h6>Catálogo de Alimentos (Exemplo)</h6>
+      <p class="small-muted">Substitua/importe sua planilha para usar os dados reais.</p>
+      <div id="foodsGrid" class="row gy-2">
+        <!-- cards gerados por JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ### TELA: Registro Diário -->
+  <div id="paneRegistro" class="card p-3 mb-3 d-none">
+    <h5>Registro Diário</h5>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Data</label>
+        <input id="registroData" type="date" class="form-control" />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Água (copos)</label>
+        <input id="regAgua" type="number" class="form-control" min="0" value="0" />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Peso (kg)</label>
+        <input id="regPeso" type="number" step="0.1" class="form-control" />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Percentual Gordura (%)</label>
+        <input id="regGord" type="number" step="0.1" class="form-control" />
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button id="btnSalvarRegistro" class="btn btn-primary w-100">Salvar Registro</button>
+      </div>
+    </div>
+
+    <hr>
+
+    <h6>Refeições do Dia</h6>
+    <div class="row g-2">
+      <div class="col-md-4">
+        <label class="form-label">Refeição</label>
+        <select id="selRefeicao" class="form-select">
+          <option value="cafe">Café da Manhã</option>
+          <option value="lanche1">Lanche</option>
+          <option value="almoco">Almoço</option>
+          <option value="pre">Pré-Treino</option>
+          <option value="pos">Pós-Treino</option>
+          <option value="jantar">Jantar</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Alimento (exemplo)</label>
+        <select id="selAlimento" class="form-select"></select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Quantidade (g)</label>
+        <input id="selQty" type="number" class="form-control" value="100" />
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button id="btnAddRefeicao" class="btn btn-outline-success w-100">Adicionar</button>
+      </div>
+    </div>
+
+    <div class="mt-3">
+      <h6>Refeições adicionadas</h6>
+      <table class="table table-sm meal-list">
+        <thead><tr><th>Refeição</th><th>Alimento</th><th>Qty (g)</th><th>kcal</th><th>prot</th><th>gord</th><th>carb</th><th></th></tr></thead>
+        <tbody id="tblRefeicoes"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ### TELA: Histórico / Gráficos -->
+  <div id="paneHistorico" class="card p-3 mb-3 d-none">
+    <h5>Evolução</h5>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <canvas id="chartPeso" height="150"></canvas>
+      </div>
+      <div class="col-md-6">
+        <canvas id="chartGord" height="150"></canvas>
+      </div>
+    </div>
+    <div class="row mt-3">
+      <div class="col-12">
+        <h6>Registros recentes</h6>
+        <div id="listaRegistros"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="text-center small-muted mt-3">
+    Protótipo — fórmulas: US Navy, Katch-McArdle. Para persistência online, substitua LocalStorage por Firebase/IndexedDB.
+  </footer>
+</div>
+
+<!-- Bootstrap + dependencies -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+/* ==========================
+   Simple app state (localStorage)
+   ========================== */
+const STORAGE_KEY = 'dietaApp_v1';
+const FOOD_KEY = 'dietaFoods_v1';
+let state = {
+  user: {},
+  foods: [],
+  plano: null,
+  registros: {} // by date
+};
+
+// ----- Sample food catalog (replace with your spreadsheet import) -----
+const sampleFoods = [
+  { id:'f1', name:'Peito de frango (100g)', kcal:165, prot:31, gord:3.6, carb:0 },
+  { id:'f2', name:'Arroz integral (100g cozido)', kcal:110, prot:2.6, gord:0.9, carb:23 },
+  { id:'f3', name:'Banana (100g)', kcal:89, prot:1.1, gord:0.3, carb:23 },
+  { id:'f4', name:'Ovo (1 un ~50g)', kcal:78, prot:6.5, gord:5.3, carb:0.6 },
+  { id:'f5', name:'Azeite (1 colher 13g)', kcal:119, prot:0, gord:13.5, carb:0 },
+  { id:'f6', name:'Batata doce (100g)', kcal:86, prot:1.6, gord:0.1, carb:20 },
+  { id:'f7', name:'Iogurte natural 0% (100g)', kcal:59, prot:10, gord:0.4, carb:3.6 }
+];
+// store sample if not exists
+if (!localStorage.getItem(FOOD_KEY)) localStorage.setItem(FOOD_KEY, JSON.stringify(sampleFoods));
+
+/* =============
+   Helpers: save/load state
+   ============= */
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) state = Object.assign(state, JSON.parse(raw));
+  const foodsRaw = localStorage.getItem(FOOD_KEY);
+  state.foods = foodsRaw ? JSON.parse(foodsRaw) : sampleFoods;
+}
+
+/* =============
+   UI navigation
+   ============= */
+const tabs = {
+  tabCadastro: 'paneCadastro',
+  tabCalculo: 'paneCalculo',
+  tabRegistro: 'paneRegistro',
+  tabHistorico: 'paneHistorico'
+};
+Object.keys(tabs).forEach(tabId => {
+  document.getElementById(tabId).addEventListener('click', (e) => {
+    e.preventDefault();
+    document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    Object.values(tabs).forEach(p => document.getElementById(p).classList.add('d-none'));
+    document.getElementById(tabs[tabId]).classList.remove('d-none');
+    if (tabId === 'tabHistorico') renderCharts();
+  });
+});
+
+/* =============
+   Load UI with stored data
+   ============= */
+loadState();
+populateFoodUI();
+populateInputsFromState();
+
+/* ================
+   Event handlers: Save profile / load example
+   ================ */
+document.getElementById('btnSalvar').addEventListener('click', () => {
+  // read inputs
+  const user = {
+    sexo: document.getElementById('sexo').value,
+    biotipo: document.getElementById('biotipo').value,
+    idade: Number(document.getElementById('idade').value),
+    altura: Number(document.getElementById('altura').value),
+    peso: Number(document.getElementById('peso').value),
+    cintura: Number(document.getElementById('cintura').value),
+    pescoco: Number(document.getElementById('pescoco').value),
+    quadril: Number(document.getElementById('quadril').value),
+    pctGorduraManual: parseFloat(document.getElementById('pctGordura').value) || null,
+    cardioMin: Number(document.getElementById('cardio').value) || 0,
+    objetivo: document.getElementById('objetivo').value,
+    protKg: Number(document.getElementById('protKg').value) || 2.5,
+    gordKg: Number(document.getElementById('gordKg').value) || 0.8
+  };
+  state.user = user;
+  saveState();
+  alert('Dados salvos.');
+  renderCalcResults(); // updates right away
+});
+
+document.getElementById('btnCarregarExemplo').addEventListener('click', () => {
+  // example prefill (same as you used earlier)
+  document.getElementById('sexo').value='masculino';
+  document.getElementById('biotipo').value='mesomorfo';
+  document.getElementById('idade').value=35;
+  document.getElementById('altura').value=181;
+  document.getElementById('peso').value=114;
+  document.getElementById('cintura').value=80;
+  document.getElementById('pescoco').value=35;
+  document.getElementById('quadril').value=98;
+  document.getElementById('pctGordura').value='';
+  document.getElementById('cardio').value=30;
+  document.getElementById('objetivo').value='manter';
+  document.getElementById('protKg').value=2.5;
+  document.getElementById('gordKg').value=0.8;
+});
+
+/* =============
+   Calculation module
+   =============
+   - US Navy bodyfat estimate (uses waist-neck-height; women needs hip)
+   - Katch-McArdle TMB using lean mass
+   - calories per day scenarios and macros
+*/
+function estimateBodyFat(user) {
+  // if manual provided, prefer it
+  if (user.pctGorduraManual && !isNaN(user.pctGorduraManual)) return user.pctGorduraManual;
+  const h = Number(user.altura);
+  const neck = Number(user.pescoco);
+  const waist = Number(user.cintura);
+  const hip = Number(user.quadril);
+  if (user.sexo === 'masculino') {
+    // US Navy men
+    const res = 495 / (1.0324 - 0.19077 * Math.log10(waist - neck) + 0.15456 * Math.log10(h)) - 450;
+    return Number(res.toFixed(2));
+  } else {
+    // women (needs hip). If hip not provided, fallback to a rough estimate
+    if (hip && hip > 0) {
+      const res = 495 / (1.29579 - 0.35004 * Math.log10(waist + hip - neck) + 0.22100 * Math.log10(h)) - 450;
+      return Number(res.toFixed(2));
+    } else {
+      // fallback estimator
+      return 30; // safe default if insufficient inputs; prefer user fill
+    }
+  }
+}
+
+function calculateDiet(user) {
+  // sanity
+  if (!user || !user.peso || !user.altura) return null;
+
+  const bfPerc = estimateBodyFat(user);
+  const massaGorda = user.peso * (bfPerc / 100);
+  const massaMagra = Math.max(1, Number((user.peso - massaGorda).toFixed(2)));
+
+  // TMB Katch-McArdle
+  const tmb = 370 + 21.6 * massaMagra; // kcal/day
+
+  // activity baseline (we'll use moderate base adjusted by biotype)
+  let factorAct = 1.55;
+  if (user.biotipo === 'ectomorfo') factorAct = 1.6;
+  if (user.biotipo === 'endomorfo') factorAct = 1.45;
+
+  let tdeeBase = tmb * factorAct; // maintenance estimate
+
+  // objective adjustment (we'll use fixed +/-300 kcal — you can refine to percentage)
+  let delta = 0;
+  if (user.objetivo === 'cutting') delta = -300;
+  if (user.objetivo === 'bulking') delta = +300;
+
+  const caloriasBase = tdeeBase + delta;
+
+  // Calorias de treino e cardio
+  const calTreino = 60 * 7; // fixo: 1h de musculação ~7kcal/min (ajustável)
+  const calCardio = (user.cardioMin || 0) * 8; // 8 kcal/min cardio moderado
+
+  const scenarios = {
+    descanso: Math.max(0, Math.round(caloriasBase)),
+    treino: Math.round(caloriasBase + calTreino),
+    cardio: Math.round(caloriasBase + calCardio),
+    treinoCardio: Math.round(caloriasBase + calTreino + calCardio)
+  };
+
+  // macros via massa magra
+  const proteinaG = (user.protKg || 2.5) * massaMagra;
+  const gorduraG = (user.gordKg || 0.8) * massaMagra;
+
+  function carbsFor(cal) {
+    const kcalFromPG = (proteinaG * 4) + (gorduraG * 9);
+    const carbKcal = Math.max(0, cal - kcalFromPG);
+    return Math.round(carbKcal / 4);
+  }
+
+  const macros = {
+    proteinaG: Math.round(proteinaG),
+    gorduraG: Math.round(gorduraG),
+    carbsDesc: carbsFor(scenarios.descanso),
+    carbsTreino: carbsFor(scenarios.treino),
+    carbsCardio: carbsFor(scenarios.cardio),
+    carbsTreinoCardio: carbsFor(scenarios.treinoCardio)
+  };
+
+  return {
+    bfPerc, massaGorda: Number(massaGorda.toFixed(2)), massaMagra, tmb: Math.round(tmb),
+    calTreino: Math.round(calTreino), calCardio: Math.round(calCardio),
+    scenarios, macros
+  };
+}
+
+/* =============
+   Render calculation results on UI
+   ============= */
+function renderCalcResults() {
+  const user = state.user;
+  const target = document.getElementById('resultadoCalc');
+  if (!user || !user.peso) {
+    target.innerHTML = '<p class="small-muted">Nenhum usuário salvo. Preencha os dados e clique em "Salvar Dados".</p>';
+    return;
+  }
+  const calc = calculateDiet(user);
+  if (!calc) return;
+
+  target.innerHTML = `
+    <p><b>Percentual de Gordura:</b> ${calc.bfPerc}%</p>
+    <p><b>Massa Magra:</b> ${calc.massaMagra} kg &nbsp; <b>Massa Gorda:</b> ${calc.massaGorda} kg</p>
+    <p><b>TMB (Katch-McArdle):</b> ${calc.tmb} kcal</p>
+    <p><b>Calorias do Treino:</b> ${calc.calTreino} kcal &nbsp; <b>Cardio:</b> ${calc.calCardio} kcal</p>
+    <hr />
+    <h6>Necessidades Calóricas</h6>
+    <p>Descanso: ${calc.scenarios.descanso} kcal | Treino: ${calc.scenarios.treino} kcal | Cardio: ${calc.scenarios.cardio} kcal | Treino+Cardio: ${calc.scenarios.treinoCardio} kcal</p>
+    <h6>Macros (diário)</h6>
+    <p>Proteína: ${calc.macros.proteinaG} g &nbsp; Gordura: ${calc.macros.gorduraG} g</p>
+    <p>Carboidratos (Desc/Treino/Cardio/T+Card): ${calc.macros.carbsDesc} g / ${calc.macros.carbsTreino} g / ${calc.macros.carbsCardio} g / ${calc.macros.carbsTreinoCardio} g</p>
+  `;
+}
+
+/* =============
+   Plano Alimentar Generator (simples greedy)
+   - divide calorias por refeição com pesos (por padrão 6 refeições)
+   - tenta preencher com itens do catálogo buscando alcançar kcal por refeição
+   ============= */
+function generateMealPlan() {
+  // must have user
+  const user = state.user;
+  if (!user || !user.peso) { alert('Salve os dados antes.'); return; }
+  const calc = calculateDiet(user);
+  if (!calc) return alert('Erro no cálculo.');
+
+  // categories / meal weights (soma 1)
+  const meals = [
+    { key:'cafe', label:'Café da Manhã', weight:0.18 },
+    { key:'lanche1', label:'Lanche', weight:0.08 },
+    { key:'almoco', label:'Almoço', weight:0.28 },
+    { key:'pre', label:'Pré-Treino', weight:0.12 },
+    { key:'pos', label:'Pós-Treino', weight:0.12 },
+    { key:'jantar', label:'Jantar', weight:0.22 }
+  ];
+
+  // choose scenario calories = treino/day? We'll produce for Dia de Treino as example
+  const dailyKcal = calc.scenarios.treino;
+  const protTotal = calc.macros.proteinaG;
+  const gordTotal = calc.macros.gorduraG;
+  const carbTotal = calc.macros.carbsTreino;
+
+  // compute target per meal (kcal, prot, gord, carb)
+  const mealTargets = meals.map(m => {
+    return {
+      key: m.key, label: m.label,
+      kcal: Math.round(dailyKcal * m.weight),
+      prot: Math.round(protTotal * m.weight),
+      gord: Math.round(gordTotal * m.weight),
+      carb: Math.round(carbTotal * m.weight)
+    };
+  });
+
+  // greedy fill: for each meal, pick foods until reach kcal within tolerance
+  const foods = state.foods;
+  const plan = {};
+  mealTargets.forEach(mt => {
+    let remaining = mt.kcal;
+    plan[mt.key] = { items: [], target: mt };
+    // heuristic: pick a primary protein source first
+    const proteinSources = foods.slice().sort((a,b) => b.prot - a.prot);
+    const carbSources = foods.slice().sort((a,b) => b.carb - a.carb);
+    // prefer a protein then carb then veg
+    let prefer = [...proteinSources, ...carbSources];
+    let iter = 0;
+    while (remaining > 40 && iter < 40) {
+      // pick best food with kcal <= remaining, else smallest kcal
+      let choice = prefer.find(f => f.kcal <= remaining) || prefer[0];
+      if (!choice) break;
+      // determine qty grams to approximate remaining using choice.kcal (kcal per 100g)
+      const per100 = choice.kcal;
+      // default qty grams
+      let qty = Math.max(30, Math.round((remaining / per100) * 100));
+      // normalize qty to reasonable increments
+      if (qty > 300) qty = 300;
+      // compute nutrient contribution
+      const factor = qty/100;
+      const addKcal = Math.round(choice.kcal * factor);
+      const addProt = +(choice.prot * factor).toFixed(1);
+      const addGord = +(choice.gord * factor).toFixed(1);
+      const addCarb = +(choice.carb * factor).toFixed(1);
+
+      plan[mt.key].items.push({ foodId:choice.id, name:choice.name, qty, kcal:addKcal, prot:addProt, gord:addGord, carb:addCarb });
+      remaining -= addKcal;
+      iter++;
+    }
+  });
+
+  state.plano = { date: new Date().toISOString(), plan, mealTargets, dailyKcal, macros: { protTotal, gordTotal, carbTotal } };
+  saveState();
+  renderPlan();
+}
+
+/* =============
+   UI: Render foods, plan, and populate selects
+   ============= */
+function populateFoodUI() {
+  const foods = JSON.parse(localStorage.getItem(FOOD_KEY) || '[]');
+  state.foods = foods;
+  const grid = document.getElementById('foodsGrid');
+  grid.innerHTML = '';
+  foods.forEach(f => {
+    const col = document.createElement('div'); col.className = 'col-sm-6 col-md-4';
+    col.innerHTML = `
+      <div class="p-2 food-card card mb-2">
+        <div class="card-body p-2">
+          <div class="d-flex justify-content-between">
+            <strong>${f.name}</strong>
+            <span class="small-muted">${f.kcal} kcal/100g</span>
+          </div>
+          <div class="small-muted mt-1">P ${f.prot}g • G ${f.gord}g • C ${f.carb}g</div>
+        </div>
+      </div>
+    `;
+    grid.appendChild(col);
+  });
+
+  // fill food select in registro
+  const sel = document.getElementById('selAlimento');
+  sel.innerHTML = '';
+  foods.forEach(f => {
+    const opt = document.createElement('option'); opt.value = f.id; opt.textContent = f.name;
+    sel.appendChild(opt);
+  });
+}
+
+function renderPlan() {
+  const container = document.getElementById('planoContainer');
+  if (!state.plano) { container.innerHTML = '<p class="small-muted">Nenhum plano gerado.</p>'; return; }
+  const plan = state.plano.plan;
+  let html = '<div class="accordion" id="acPlano">';
+  Object.keys(plan).forEach((k, idx) => {
+    const m = plan[k];
+    html += `
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="h${idx}">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#c${idx}">
+            ${k.toUpperCase()} — ${m.items.length} itens
+          </button>
+        </h2>
+        <div id="c${idx}" class="accordion-collapse collapse" data-bs-parent="#acPlano">
+          <div class="accordion-body">
+            <table class="table table-sm">
+              <thead><tr><th>Alimento</th><th>Qty (g)</th><th>kcal</th><th>P</th><th>G</th><th>C</th></tr></thead>
+              <tbody>
+                ${m.items.map(it => `<tr><td>${it.name}</td><td>${it.qty}</td><td>${it.kcal}</td><td>${it.prot}</td><td>${it.gord}</td><td>${it.carb}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>`;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+/* =============
+   Registro diário: save water, weight, meals
+   ============= */
+document.getElementById('btnSalvarRegistro').addEventListener('click', () => {
+  const d = document.getElementById('registroData').value || (new Date()).toISOString().slice(0,10);
+  if (!state.registros) state.registros = {};
+  state.registros[d] = state.registros[d] || { agua:0, peso:null, gord:null, meals:[] };
+  state.registros[d].agua = Number(document.getElementById('regAgua').value) || 0;
+  state.registros[d].peso = Number(document.getElementById('regPeso').value) || null;
+  state.registros[d].gord = Number(document.getElementById('regGord').value) || null;
+  saveState();
+  alert('Registro salvo.');
+  renderRegistroList();
+});
+
+document.getElementById('btnAddRefeicao').addEventListener('click', () => {
+  const d = document.getElementById('registroData').value || (new Date()).toISOString().slice(0,10);
+  const mealKey = document.getElementById('selRefeicao').value;
+  const foodId = document.getElementById('selAlimento').value;
+  const qty = Number(document.getElementById('selQty').value) || 100;
+  const food = state.foods.find(f => f.id === foodId);
+  if (!food) return alert('Alimento inválido.');
+  const factor = qty / 100;
+  const entry = {
+    mealKey, foodId, name: food.name, qty,
+    kcal: Math.round(food.kcal * factor),
+    prot: +(food.prot * factor).toFixed(1),
+    gord: +(food.gord * factor).toFixed(1),
+    carb: +(food.carb * factor).toFixed(1)
+  };
+  if (!state.registros[d]) state.registros[d] = { agua:0, peso:null, gord:null, meals:[] };
+  state.registros[d].meals.push(entry);
+  saveState();
+  renderRefeicoesTable(d);
+});
+
+/* Render tables/lists */
+function renderRefeicoesTable(date) {
+  const d = date || (document.getElementById('registroData').value || (new Date()).toISOString().slice(0,10));
+  const tbody = document.getElementById('tblRefeicoes');
+  tbody.innerHTML = '';
+  if (!state.registros[d] || !state.registros[d].meals) return;
+  state.registros[d].meals.forEach((m, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${m.mealKey}</td><td>${m.name}</td><td>${m.qty}</td><td>${m.kcal}</td><td>${m.prot}</td><td>${m.gord}</td><td>${m.carb}</td>
+      <td><button class="btn btn-sm btn-danger" data-idx="${idx}" data-date="${d}">Rem</button></td>`;
+    tbody.appendChild(tr);
+  });
+  tbody.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const i = Number(e.target.dataset.idx);
+      const date = e.target.dataset.date;
+      state.registros[date].meals.splice(i,1);
+      saveState();
+      renderRefeicoesTable(date);
+    });
+  });
+}
+
+function renderRegistroList() {
+  const el = document.getElementById('listaRegistros');
+  el.innerHTML = '';
+  const dates = Object.keys(state.registros || {}).sort().reverse();
+  if (dates.length === 0) { el.innerHTML = '<p class="small-muted">Nenhum registro.</p>'; return; }
+  let html = '<ul class="list-group">';
+  dates.forEach(d => {
+    const r = state.registros[d];
+    html += `<li class="list-group-item">
+      <strong>${d}</strong> — Peso: ${r.peso ?? '-'} kg — Gord: ${r.gord ?? '-'}% — Água: ${r.agua ?? 0} copos
+      <div class="small-muted mt-1">Refeições: ${r.meals ? r.meals.length : 0}</div>
+    </li>`;
+  });
+  html += '</ul>';
+  el.innerHTML = html;
+}
+
+/* =============
+   Charts
+   ============= */
+let chartPesoInstance = null;
+let chartGordInstance = null;
+function renderCharts() {
+  const dates = Object.keys(state.registros || {}).sort();
+  const labels = dates;
+  const pesos = dates.map(d => state.registros[d].peso ?? null);
+  const gords = dates.map(d => state.registros[d].gord ?? null);
+
+  // Peso chart
+  const ctxP = document.getElementById('chartPeso');
+  if (chartPesoInstance) chartPesoInstance.destroy();
+  chartPesoInstance = new Chart(ctxP, {
+    type: 'line',
+    data: { labels, datasets: [{ label:'Peso (kg)', data:pesos, tension:0.25, spanGaps:true }] },
+    options: { responsive:true, plugins:{legend:{display:false}} }
+  });
+
+  // Gord chart
+  const ctxG = document.getElementById('chartGord');
+  if (chartGordInstance) chartGordInstance.destroy();
+  chartGordInstance = new Chart(ctxG, {
+    type: 'line',
+    data: { labels, datasets: [{ label:'Gordura (%)', data:gords, tension:0.25, spanGaps:true }] },
+    options: { responsive:true, plugins:{legend:{display:false}} }
+  });
+
+  renderRegistroList();
+}
+
+/* =============
+   Populate inputs from saved state
+   ============= */
+function populateInputsFromState() {
+  if (!state.user) return;
+  const u = state.user;
+  document.getElementById('sexo').value = u.sexo || '';
+  document.getElementById('biotipo').value = u.biotipo || '';
+  document.getElementById('idade').value = u.idade || '';
+  document.getElementById('altura').value = u.altura || '';
+  document.getElementById('peso').value = u.peso || '';
+  document.getElementById('cintura').value = u.cintura || '';
+  document.getElementById('pescoco').value = u.pescoco || '';
+  document.getElementById('quadril').value = u.quadril || '';
+  document.getElementById('pctGordura').value = u.pctGorduraManual || '';
+  document.getElementById('cardio').value = u.cardioMin || 30;
+  document.getElementById('objetivo').value = u.objetivo || 'manter';
+  document.getElementById('protKg').value = u.protKg || 2.5;
+  document.getElementById('gordKg').value = u.gordKg || 0.8;
+  renderCalcResults();
+  renderPlan();
+  renderRegistroList();
+}
+
+/* =============
+   Buttons: Generate plan, export, load calc
+   ============= */
+document.getElementById('btnGerar').addEventListener('click', () => {
+  // ensure latest user state
+  state.user = state.user || {};
+  renderCalcResults(); // updates
+  generateMealPlan();
+});
+
+document.getElementById('btnExportPlano').addEventListener('click', () => {
+  if (!state.plano) return alert('Nenhum plano gerado.');
+  const blob = new Blob([JSON.stringify(state.plano, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'plano_alimentar.json';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+/* Initialize once */
+renderCalcResults();
+renderPlan();
+renderRegistroList();
+
+/* =============
+   Notes for next steps / integration
+   - To import your spreadsheet: parse CSV or paste JSON and set localStorage FOOD_KEY
+   - To persist photos & data online: implement Firebase Storage + Firestore and replace saveState/loadState
+   - To use IndexedDB: replace localStorage functions with an IndexedDB wrapper (idb)
+   - To improve meal generator: use integer LP solver or knapsack optimizer for optimal macro matching
+   ============= */
+
+</script>
+</body>
+</html>
