@@ -63,7 +63,7 @@
     border: 1px solid var(--card-border);
     border-radius: 10px;
     box-shadow: 0 8px 30px rgba(0,0,0,0.6);
-    color:#f5f5f5; /* força branco nos cards */
+    color:#ffffff; /* força branco nos cards */
   }
 
   .nav-pills .nav-link {
@@ -127,11 +127,11 @@
   .table {
     color: #f5f5f5;
   }
-  .table thead th { color: #cbd5e1; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .table thead th { color: #000000; border-bottom: 1px solid rgba(255,255,255,0.08); }
 
   .accordion-button {
     background: transparent;
-    color: #f8fafc !important;
+    color: #000000 !important;
     border: 1px solid rgba(255,255,255,0.08);
     border-radius:8px;
     padding:.6rem .9rem;
@@ -185,95 +185,208 @@
     </nav>
   </div>
 
-  <!-- ### TELA: Cadastro / Inputs -->
-  <div id="paneCadastro" class="card p-3 mb-3">
-    <h5 style="color:#cfe7d0;"><i class="bi bi-person-fill" style="margin-right:6px;"></i> Dados do Usuário</h5>
-    <div class="row g-3">
-      <div class="col-md-3">
-        <label class="form-label">Sexo</label>
-        <select id="sexo" class="form-select">
-          <option value="">Selecione</option>
-          <option value="masculino">Masculino</option>
-          <option value="feminino">Feminino</option>
-        </select>
-      </div>
+<!-- ### TELA: Cadastro / Inputs -->
+<div id="paneCadastro" class="card p-3 mb-3">
+  <h5 style="color:#cfe7d0;"><i class="bi bi-person-fill" style="margin-right:6px;"></i> Dados do Usuário</h5>
 
-      <div class="col-md-3">
-        <label class="form-label">Biotipo</label>
-        <select id="biotipo" class="form-select">
-          <option value="">Selecione</option>
-          <option value="ectomorfo">Ectomorfo</option>
-          <option value="mesomorfo">Mesomorfo</option>
-          <option value="endomorfo">Endomorfo</option>
-        </select>
-      </div>
+  <!-- NOVO TOGGLE DE MODO -->
+  <div class="mb-3">
+    <label class="form-label">Modo de Cálculo</label>
+    <select id="modoCalculo" class="form-select">
+      <option value="basico" selected>Básico (Mifflin-St Jeor)</option>
+      <option value="avancado">Avançado (Katch-McArdle + US Navy)</option>
+    </select>
+  </div>
 
-      <div class="col-md-2">
-        <label class="form-label">Idade</label>
-        <input id="idade" type="number" class="form-control" min="10" max="120" />
-      </div>
+  <div class="row g-3">
+    <!-- CAMPOS BÁSICOS (sempre visíveis) -->
+    <div class="col-md-3">
+      <label class="form-label">Sexo</label>
+      <select id="sexo" class="form-select">
+        <option value="">Selecione</option>
+        <option value="masculino">Masculino</option>
+        <option value="feminino">Feminino</option>
+      </select>
+    </div>
 
-      <div class="col-md-2">
-        <label class="form-label">Altura (cm)</label>
-        <input id="altura" type="number" class="form-control" step="0.1" />
-      </div>
+    <div class="col-md-3 advanced-field d-none">
+  <label class="form-label">Biotipo</label>
+  <select id="biotipo" class="form-select">
+    <option value="">Selecione</option>
+    <option value="ectomorfo">Ectomorfo</option>
+    <option value="mesomorfo">Mesomorfo</option>
+    <option value="endomorfo">Endomorfo</option>
+  </select>
+</div>
 
-      <div class="col-md-2">
-        <label class="form-label">Peso (kg)</label>
-        <input id="peso" type="number" class="form-control" step="0.1" />
-      </div>
+    <div class="col-md-2">
+      <label class="form-label">Idade</label>
+      <input id="idade" type="number" class="form-control" min="10" max="120" />
+    </div>
 
-      <div class="col-md-3">
-        <label class="form-label">Cintura (cm)</label>
-        <input id="cintura" type="number" class="form-control" step="0.1" />
-      </div>
+    <div class="col-md-2">
+      <label class="form-label">Altura (cm)</label>
+      <input id="altura" type="number" class="form-control" step="0.1" />
+    </div>
 
-      <div class="col-md-3">
-        <label class="form-label">Pescoço (cm)</label>
-        <input id="pescoco" type="number" class="form-control" step="0.1" />
-      </div>
+    <div class="col-md-2">
+      <label class="form-label">Peso (kg)</label>
+      <input id="peso" type="number" class="form-control" step="0.1" />
+    </div>
 
-      <div class="col-md-3">
-        <label class="form-label">Quadril (cm) <span class="small-muted">(mulheres)</span></label>
-        <input id="quadril" type="number" class="form-control" step="0.1" />
-      </div>
+    <!-- NOVO CAMPO: Nível de Atividade -->
+    <div class="col-md-3">
+      <label class="form-label">Nível de Atividade</label>
+      <select id="nivelAtividade" class="form-select">
+        <option value="1.2">Sedentário (Sem exercícios)</option>
+        <option value="1.375">Levemente ativo (1 à 3x/semana)</option>
+        <option value="1.55" selected>Moderadamente ativo (3 à 5x/semana)</option>
+        <option value="1.725">Muito ativo (6 à 7x/semana)</option>
+        <option value="1.9">Extremamente ativo (2x/dia ou atleta)</option>
+      </select>
+    </div>
 
-      <div class="col-md-3">
-        <label class="form-label">Percentual de Gordura (%) <span class="small-muted">(opcional)</span></label>
-        <input id="pctGordura" type="number" class="form-control" step="0.1" />
-        <div class="form-text small-muted">Se preenchido, usaremos este valor (evita estimativa).</div>
-      </div>
+    <!-- CAMPOS AVANÇADOS (aparecem só se modo = avançado) -->
+    <div class="col-md-3 advanced-field d-none">
+      <label class="form-label">Cintura (cm)</label>
+      <input id="cintura" type="number" class="form-control" step="0.1" />
+    </div>
 
-      <div class="col-md-3">
-        <label class="form-label">Tempo de Cardio (min/dia)</label>
-        <input id="cardio" type="number" class="form-control" value="30" />
-      </div>
+    <div class="col-md-3 advanced-field d-none">
+      <label class="form-label">Pescoço (cm)</label>
+      <input id="pescoco" type="number" class="form-control" step="0.1" />
+    </div>
 
-      <div class="col-md-3">
-        <label class="form-label">Objetivo</label>
-        <select id="objetivo" class="form-select">
-          <option value="manter">Manter Peso</option>
-          <option value="cutting">Perder Gordura</option>
-          <option value="bulking">Ganhar Massa</option>
-        </select>
-      </div>
+    <div class="col-md-3 advanced-field d-none">
+      <label class="form-label">Quadril (cm) <span class="small-muted">(mulheres)</span></label>
+      <input id="quadril" type="number" class="form-control" step="0.1" />
+    </div>
 
-      <div class="col-md-3">
-        <label class="form-label">Proteína (g/kg massa magra)</label>
-        <input id="protKg" type="number" class="form-control" value="2.5" step="0.1" />
-      </div>
+    <div class="col-md-3 advanced-field d-none">
+      <label class="form-label">Percentual de Gordura (%) <span class="small-muted">(opcional)</span></label>
+      <input id="pctGordura" type="number" class="form-control" step="0.1" />
+      <div class="form-text small-muted">Se preenchido, usaremos este valor.</div>
+    </div>
 
-      <div class="col-md-3">
-        <label class="form-label">Gordura (g/kg massa magra)</label>
-        <input id="gordKg" type="number" class="form-control" value="0.8" step="0.1" />
-      </div>
+    <!-- CAMPOS COMUNS -->
+    <div class="col-md-3">
+      <label class="form-label">Tempo de Cardio (min/dia)</label>
+      <input id="cardio" type="number" class="form-control" value="30" />
+    </div>
 
-      <div class="col-12 d-flex gap-2 justify-content-end">
-        <button id="btnSalvar" class="btn btn-primary">Salvar Dados</button>
-        <button id="btnCarregarExemplo" class="btn btn-outline-secondary">Carregar Exemplo</button>
-      </div>
+    <div class="col-md-3">
+      <label class="form-label">Objetivo</label>
+      <select id="objetivo" class="form-select">
+        <option value="manter">Manter Peso</option>
+        <option value="cutting">Perder Gordura</option>
+        <option value="bulking">Ganhar Massa</option>
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">Proteína (g/kg massa magra)</label>
+      <input id="protKg" type="number" class="form-control" value="2.5" step="0.1" />
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">Gordura (g/kg massa magra)</label>
+      <input id="gordKg" type="number" class="form-control" value="0.8" step="0.1" />
+    </div>
+
+    <div class="col-12 d-flex gap-2 justify-content-end">
+      <button id="btnSalvar" class="btn btn-primary">Salvar Dados</button>
+      <button id="btnCarregarExemplo" class="btn btn-outline-secondary">Carregar Exemplo</button>
     </div>
   </div>
+
+  <!-- RESULTADO -->
+  <div id="resultado" class="mt-4 text-light"></div>
+</div>
+
+<script>
+/* ===== Alternância de modo ===== */
+document.getElementById("modoCalculo").addEventListener("change", function () {
+  const modo = this.value;
+  document.querySelectorAll(".advanced-field").forEach(el => {
+    el.classList.toggle("d-none", modo !== "avancado");
+  });
+  // salva no estado
+  state.user.modo = modo;
+  saveState();
+});
+
+/* ===== Ajuste de Proteína/Gordura conforme Objetivo ===== */
+document.getElementById("objetivo").addEventListener("change", function () {
+  const objetivo = this.value;
+
+  let proteina = 2.0;
+  let gordura = 1.0;
+
+  if (objetivo === "cutting") {
+    proteina = 2.5;
+    gordura = 0.8;
+  } else if (objetivo === "bulking") {
+    proteina = 1.8;
+    gordura = 1.2;
+  }
+
+  document.getElementById("protKg").value = proteina;
+  document.getElementById("gordKg").value = gordura;
+});
+
+
+/* ===== Função para calcular dieta ===== */
+function calculateDiet(user) {
+  const modo = user.modo || "basico";
+
+  if (modo === "basico") {
+    const tmb = (user.sexo === "masculino")
+      ? 10 * user.peso + 6.25 * user.altura - 5 * user.idade + 5
+      : 10 * user.peso + 6.25 * user.altura - 5 * user.idade - 161;
+
+    const fatorAtividade = parseFloat(user.nivelAtividade || 1.55);
+    const get = tmb * fatorAtividade;
+
+    return {
+      tmb,
+      get,
+      obs: "Cálculo Básico (Mifflin-St Jeor × Nível de Atividade)"
+    };
+  } else {
+    const bf = estimateBodyFat(user);
+    const leanMass = user.peso * (1 - bf / 100);
+    const tmb = 370 + (21.6 * leanMass);
+
+    return {
+      tmb,
+      get: null,
+      obs: "Cálculo Avançado (Katch-McArdle + US Navy)"
+    };
+  }
+}
+
+/* ===== Exemplo de uso ===== */
+document.getElementById("btnSalvar").addEventListener("click", function () {
+  const user = {
+    sexo: document.getElementById("sexo").value,
+    idade: parseInt(document.getElementById("idade").value),
+    altura: parseFloat(document.getElementById("altura").value),
+    peso: parseFloat(document.getElementById("peso").value),
+    modo: document.getElementById("modoCalculo").value,
+    nivelAtividade: document.getElementById("nivelAtividade").value,
+    // outros campos, se necessário
+  };
+
+  const resultado = calculateDiet(user);
+
+  document.getElementById("resultado").innerHTML = `
+    <p><strong>TMB:</strong> ${resultado.tmb.toFixed(2)} kcal</p>
+    ${resultado.get ? `<p><strong>GET:</strong> ${resultado.get.toFixed(2)} kcal</p>` : ""}
+    <p class="text-muted">${resultado.obs}</p>
+  `;
+});
+</script>
+
 
   <!-- ### TELA: Cálculo & Plano -->
   <div id="paneCalculo" class="card p-3 mb-3 d-none">
@@ -306,7 +419,7 @@
 
     <!-- catálogo / alimentos (exemplo integrado; substitua por sua planilha) -->
     <div class="card p-3 mt-3">
-      <h6 style="color:#cfe7d0;">Catálogo de Alimentos (Exemplo)</h6>
+      <h6 style="color:rgb(255, 255, 255);">Catálogo de Alimentos (Exemplo)</h6>
       <p class="small-muted">Substitua/importe sua planilha para usar os dados reais.</p>
       <div id="foodsGrid" class="row gy-2">
         <!-- cards gerados por JS -->
@@ -316,7 +429,7 @@
 
   <!-- ### TELA: Registro Diário -->
   <div id="paneRegistro" class="card p-3 mb-3 d-none">
-    <h5 style="color:#cfe7d0;">Registro Diário</h5>
+    <h5 style="color:#ffffff;">Registro Diário</h5>
     <div class="row g-3">
       <div class="col-md-4">
         <label class="form-label">Data</label>
@@ -341,7 +454,7 @@
 
     <hr>
 
-    <h6 style="color:#cfe7d0;">Adicionar Refeição</h6>
+    <h6 style="color:#ffffff;">Adicionar Refeição</h6>
     <div class="row g-2">
       <div class="col-md-4">
         <label class="form-label">Refeição</label>
@@ -368,7 +481,7 @@
     </div>
 
     <div class="mt-3">
-      <h6 style="color:#cfe7d0;">Refeições adicionadas</h6>
+      <h6 style="color:#ffffff;">Refeições adicionadas</h6>
       <table class="table table-sm meal-list">
         <thead><tr><th>Refeição</th><th>Alimento</th><th>Qty (g)</th><th>kcal</th><th>prot</th><th>gord</th><th>carb</th><th></th></tr></thead>
         <tbody id="tblRefeicoes"></tbody>
@@ -376,27 +489,29 @@
     </div>
   </div>
 
-  <!-- ### TELA: Histórico / Gráficos -->
-  <div id="paneHistorico" class="card p-3 mb-3 d-none">
-    <h5 style="color:#cfe7d0;">Evolução</h5>
-    <div class="row g-3">
-      <div class="col-md-6">
-        <canvas id="chartPeso" height="150"></canvas>
-      </div>
-      <div class="col-md-6">
-        <canvas id="chartGord" height="150"></canvas>
-      </div>
+<!-- ### TELA: Histórico / Gráficos -->
+<div id="paneHistorico" class="card p-3 mb-3 d-none">
+  <h5 style="color:#ffffff;">Evolução</h5>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <h6 style="color:#ffffff;">Peso</h6>
+      <canvas id="chartPeso" height="150"></canvas>
     </div>
-    <div class="row mt-3">
-      <div class="col-12">
-        <h6 style="color:#cfe7d0;">Registros recentes</h6>
-        <div id="listaRegistros"></div>
-      </div>
+    <div class="col-md-6">
+      <h6 style="color:#ffffff;">% Gordura</h6>
+      <canvas id="chartGord" height="150"></canvas>
     </div>
   </div>
+  <div class="row mt-3">
+    <div class="col-12">
+      <h6 style="color:#ffffff;">Registros recentes</h6>
+      <div id="listaRegistros"></div>
+    </div>
+  </div>
+</div>
 
   <footer class="text-center small-muted mt-3">
-    Protótipo — fórmulas: US Navy, Katch-McArdle. Para persistência online, substitua LocalStorage por Firebase/IndexedDB.
+    Protótipo — fórmulas: US Navy, Katch-McArdle, Mifflin-St Jeor. Para persistência online, substitua LocalStorage por Firebase/IndexedDB.
   </footer>
 </div>
 
@@ -428,6 +543,7 @@ const sampleFoods = [
   { id:'f5', name:'Azeite (1 colher 13g)', kcal:119, prot:0, gord:13.5, carb:0 },
   { id:'f6', name:'Batata doce (100g)', kcal:86, prot:1.6, gord:0.1, carb:20 },
   { id:'f7', name:'Iogurte natural 0% (100g)', kcal:59, prot:10, gord:0.4, carb:3.6 }
+  
 ];
 // store sample if not exists
 if (!localStorage.getItem(FOOD_KEY)) localStorage.setItem(FOOD_KEY, JSON.stringify(sampleFoods));
